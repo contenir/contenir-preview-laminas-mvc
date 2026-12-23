@@ -6,6 +6,7 @@ namespace Contenir\Preview\Laminas\Mvc\Tests\Unit\Factory;
 
 use Contenir\Preview\Container\PreviewOptions;
 use Contenir\Preview\Laminas\Mvc\Factory\PreviewListenerFactory;
+use Contenir\Preview\Laminas\Mvc\PreviewListener;
 use Contenir\Preview\Laminas\Mvc\Tests\TestAsset\ArrayContainer;
 use Contenir\Preview\Laminas\Mvc\Tests\TestAsset\FrozenClock;
 use Contenir\Preview\Laminas\Mvc\Tests\TestAsset\Previews;
@@ -51,6 +52,7 @@ final class PreviewListenerFactoryTest extends TestCase
         $response->setContent('<body></body>');
         $event = new MvcEvent();
         $event->setResponse($response);
+        $event->setParam(PreviewListener::OPENED, true);
 
         (new PreviewListenerFactory())(new ArrayContainer([
             PreviewOptions::class  => PreviewOptions::fromAppConfig(Previews::appConfig(['marker' => $marker])),

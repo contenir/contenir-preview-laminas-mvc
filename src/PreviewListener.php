@@ -33,7 +33,8 @@ use function strcasecmp;
  * listener runs, the site's own among them, while its data layer lays the preview's values over
  * the record. A refusal is answered at once with
  * the protocol's status and a short page saying why. As the response leaves, a preview gets the
- * protocol's headers and, unless configured away, a visible "Preview" badge.
+ * protocol's headers and, unless configured away, a visible "Preview" badge. Only a preview this listener opened is
+ * marked: a request another listener opened a preview for, as the SEO check's does, is answered by that listener.
  *
  * A page cache that keys on a GET to a path would otherwise see the preview as a visit to the
  * page, and could serve the stored page in its place or store the editor's unsaved page for
@@ -45,6 +46,12 @@ final class PreviewListener extends AbstractListenerAggregate
 {
     /** Runs before the router (RouteListener listens at 1). */
     public const int PRIORITY = 100;
+
+    /**
+     * The MvcEvent parameter that says this listener opened the request's preview, which is the only preview whose
+     * response it marks. Another listener that opens one, such as the SEO check's, answers for its own.
+     */
+    public const string OPENED = 'contenir_preview_opened';
 
     /**
      * The event a Laminas MVC page cache listens for to leave the current request alone.
@@ -80,7 +87,11 @@ final class PreviewListener extends AbstractListenerAggregate
     public function onFinish(MvcEvent $event): void
     {
         $response = $event->getResponse();
-        if (! $this->context->isActive() || ! $response instanceof Response) {
+        if (
+            true !== $event->getParam(self::OPENED)
+            || ! $this->context->isActive()
+            || ! $response instanceof Response
+        ) {
             return;
         }
 
@@ -115,6 +126,7 @@ final class PreviewListener extends AbstractListenerAggregate
         /** @var Headers $headers Without a name, a request's headers are all of them. */
         $headers = $request->getHeaders();
         $this->replace($headers, 'Cache-Control', self::REQUEST_CACHE_CONTROL);
+        $event->setParam(self::OPENED, true);
         $event->getApplication()?->getEventManager()->trigger(self::CACHE_DISABLE_EVENT);
 
         return null;
