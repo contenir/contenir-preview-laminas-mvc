@@ -153,6 +153,16 @@ final class PreviewListenerTest extends TestCase
     }
 
     #[Test]
+    public function doesNotMarkTheEventOfARefusedPreview(): void
+    {
+        $event = $this->posted(new Parameters(['contenir_preview' => 'not-a-token']));
+
+        $this->listener(new PreviewContext())->onRoute($event);
+
+        $this->assertNull($event->getParam(PreviewListener::OPENED));
+    }
+
+    #[Test]
     public function leavesAnAnswerThatIsNotHtmlUnmarked(): void
     {
         $event = $this->finished('{"body":"</body>"}');
@@ -178,6 +188,20 @@ final class PreviewListenerTest extends TestCase
         $response = $this->listener(new PreviewContext())->onRoute($event);
 
         $this->assertSame([null, null, false], [$response, $event->getRouteMatch(), $event->propagationIsStopped()]);
+    }
+
+    #[Test]
+    public function leavesAPageAloneWhenSomethingElseOpenedThePreview(): void
+    {
+        $event = $this->finished('<html><body>Spa Rituals</body></html>');
+        $event->setParam(PreviewListener::OPENED, null);
+
+        $this->listener($this->previewing())->onFinish($event);
+
+        $this->assertSame(
+            ['<html><body>Spa Rituals</body></html>', false],
+            [$this->response($event)->getContent(), $this->response($event)->getHeaders()->has('X-Robots-Tag')],
+        );
     }
 
     #[Test]
@@ -271,6 +295,16 @@ final class PreviewListenerTest extends TestCase
     }
 
     #[Test]
+    public function marksTheEventOfAPreviewItOpened(): void
+    {
+        $event = $this->posted(new Parameters(['contenir_preview' => Previews::token(new FrozenClock())]));
+
+        $this->listener(new PreviewContext())->onRoute($event);
+
+        $this->assertTrue($event->getParam(PreviewListener::OPENED));
+    }
+
+    #[Test]
     public function opensAPostedPreviewAsAVisitToItsPageLeavingTheRoutingToTheRouter(): void
     {
         $context = new PreviewContext();
@@ -337,6 +371,7 @@ final class PreviewListenerTest extends TestCase
         $response->setContent($content);
         $event = new MvcEvent();
         $event->setResponse($response);
+        $event->setParam(PreviewListener::OPENED, true);
 
         return $event;
     }

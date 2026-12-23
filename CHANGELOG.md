@@ -6,6 +6,15 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-23
+
+### Fixed
+
+- `PreviewListener` marks the response of a preview only when it opened that preview itself (it sets the MvcEvent's
+  `contenir_preview_opened` parameter), where it marked every response while a preview was active. A renderer that opens
+  a preview for its own purposes, such as the SEO check's, no longer has the protocol's headers and the "Preview" badge
+  put on the page it reads.
+
 ## [0.2.1] - 2026-12-23
 
 ### Fixed
