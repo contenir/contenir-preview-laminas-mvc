@@ -13,6 +13,9 @@ use Laminas\Router\Http\Literal;
 use Laminas\Router\RouteStackInterface;
 
 use function is_string;
+use function str_starts_with;
+use function strlen;
+use function substr;
 
 use const PHP_INT_MAX;
 
@@ -21,7 +24,8 @@ use const PHP_INT_MAX;
  * visit, and every route listener (the site's own among them) runs as it would then. A path, or a
  * named route assembled to one, becomes the request's address, so the page sees its own URL; the
  * router must have a page there. A handler, which no route reaches, gets a route of its own at the
- * preview endpoint for this request only, dispatching it with its parameters.
+ * address the request is at (the preview endpoint, unless the caller moved it) for this request only,
+ * dispatching it with its parameters.
  */
 final readonly class TargetMatcher
 {
@@ -37,7 +41,7 @@ final readonly class TargetMatcher
             $router->addRoute(
                 self::HANDLER_ROUTE,
                 Literal::factory([
-                    'route'    => PreviewConfig::ENDPOINT,
+                    'route'    => $this->address($request),
                     'defaults' => [...$target->params, 'controller' => $target->handler],
                 ]),
                 PHP_INT_MAX,
@@ -50,6 +54,20 @@ final readonly class TargetMatcher
         if (null === $router->match($request)) {
             throw InvalidPreview::notPreviewable('The site has no page at this record\'s address.');
         }
+    }
+
+    /**
+     * The path the router sees the request at: its own, less the application's base URL. It is the preview
+     * endpoint for a preview, and wherever the caller moved the request to for another renderer, such as the
+     * SEO check's, which renders a record's page at the record's public path.
+     */
+    private function address(Request $request): string
+    {
+        $path = $request->getUri()->getPath() ?? '';
+        $base = BaseUrl::of($request);
+        $path = '' !== $base && str_starts_with($path, $base) ? substr($path, strlen($base)) : $path;
+
+        return '' === $path ? PreviewConfig::ENDPOINT : $path;
     }
 
     /**

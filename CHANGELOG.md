@@ -6,6 +6,15 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-23
+
+### Fixed
+
+- `TargetMatcher` gives a handler its route at the address the request is at, less the application's base URL, where it
+  gave it the preview endpoint always. A preview is unchanged, since its request is at the endpoint. A renderer that moves
+  the request to the record's public path before it prepares the target, as the SEO check's does, now has the handler
+  dispatched there, so the page sees its own address for its canonical, share URL and breadcrumbs.
+
 ## [0.2.0] - 2026-12-23
 
 ### Changed
