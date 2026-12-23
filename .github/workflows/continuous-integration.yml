@@ -19,7 +19,6 @@ jobs:
       mago-version: "1.59.0"
       run-integration: true
       enable-codecov: true
-      coverage-php-version: "8.4"
       enable-infection: true
       min-msi: "100"
       min-covered-msi: "100"
