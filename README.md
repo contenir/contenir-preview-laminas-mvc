@@ -1,7 +1,7 @@
 # contenir-preview-laminas-mvc
 
 Renders the Contenir CMS's previews in a Laminas MVC application: the
-[preview protocol](https://github.com/contenir/contenir-preview/blob/0.1.x/docs/protocol.md) from
+[preview protocol](https://github.com/contenir/contenir-preview/blob/v0.3.0/docs/protocol.md) from
 [`contenir/contenir-preview`](https://github.com/contenir/contenir-preview), wired into the MVC's events.
 
 The CMS posts a signed token for the record being edited to `/api/resource/preview` on the site.

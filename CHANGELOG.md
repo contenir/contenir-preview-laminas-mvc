@@ -4,6 +4,18 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project
 adheres to [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+## [0.2.0] - 2026-12-23
+
+### Changed
+
+- Requires `contenir/contenir-preview` ^0.3, whose tokens are signed and checked by `contenir/contenir-site-token`. The
+  tokens, the order of the checks and every refusal's status and wording are unchanged, so the module opens a preview
+  as it did. Replay guards are contenir-site-token's (`Contenir\SiteToken\Replay`), which the tests use.
+- `minimum-stability` is `dev`, preferring stable, as contenir-preview-mezzio's is, because contenir-preview 0.3 requires
+  `php-db/phpdb` ^0.6, which has no stable release.
+
 ## [0.1.0] - 2026-10-22
 
 ### Added
