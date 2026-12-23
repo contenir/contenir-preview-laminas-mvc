@@ -49,6 +49,61 @@ final class TargetMatcherTest extends TestCase
     }
 
     #[Test]
+    public function givesAHandlerItsRouteAtAPathOutsideTheApplicationsSubdirectoryAsItIs(): void
+    {
+        $router  = new TreeRouteStack();
+        $request = new EnvironmentRequest();
+        $request->setBaseUrl('/site');
+        $request->getUri()->setPath('/elsewhere/house');
+
+        (new TargetMatcher())->prepare(PreviewTarget::handler('DraftController'), $router, $request);
+
+        static::assertNotNull($router->getRoutes()->get(TargetMatcher::HANDLER_ROUTE)?->match($request));
+    }
+
+    #[Test]
+    public function givesAHandlerItsRouteBelowTheApplicationsSubdirectory(): void
+    {
+        $router  = new TreeRouteStack();
+        $request = new EnvironmentRequest();
+        $request->setBaseUrl('/site');
+        $request->getUri()->setPath('/site/work/house');
+        $router->setBaseUrl('/site');
+
+        (new TargetMatcher())->prepare(PreviewTarget::handler('DraftController'), $router, $request);
+
+        static::assertSame(TargetMatcher::HANDLER_ROUTE, $router->match($request)?->getMatchedRouteName());
+    }
+
+    #[Test]
+    public function givesAHandlerItsRouteWhereTheRequestWasMovedTo(): void
+    {
+        $router  = new TreeRouteStack();
+        $request = $this->request();
+        $request->getUri()->setPath('/work/house');
+
+        (new TargetMatcher())->prepare(PreviewTarget::handler('DraftController', ['id' => '7']), $router, $request);
+        $match = $router->match($request);
+
+        static::assertSame(
+            [TargetMatcher::HANDLER_ROUTE, ['id' => '7', 'controller' => 'DraftController']],
+            [$match?->getMatchedRouteName(), $match?->getParams()],
+        );
+    }
+
+    #[Test]
+    public function givesAHandlerTheEndpointWhenTheRequestHasNoPath(): void
+    {
+        $router  = new TreeRouteStack();
+        $request = new Request();
+
+        (new TargetMatcher())->prepare(PreviewTarget::handler('DraftController'), $router, $request);
+        $request->getUri()->setPath('/api/resource/preview');
+
+        static::assertSame(TargetMatcher::HANDLER_ROUTE, $router->match($request)?->getMatchedRouteName());
+    }
+
+    #[Test]
     public function movesTheRequestToANamedRoutesAddress(): void
     {
         $router = $this->createMock(RouteStackInterface::class);
